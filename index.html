@@ -1,0 +1,1471 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#27591e">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Data Lake Analítico & Apoio à Tomada de Decisão | Áster Máquinas & John Deere</title>
+    <!-- Google Fonts & Font Awesome -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- ApexCharts CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+
+    <style>
+        :root {
+            --jd-green: #367c2b;
+            --jd-green-dark: #27591e;
+            --jd-green-light: #eaf5e6;
+            --jd-yellow: #ffde00;
+            --jd-yellow-dark: #d4b800;
+            --pbi-yellow: #f2c811;
+            --slate-900: #0f172a;
+            --slate-800: #1e293b;
+            --slate-700: #334155;
+            --slate-600: #475569;
+            --slate-300: #cbd5e1;
+            --slate-200: #e2e8f0;
+            --slate-100: #f1f5f9;
+            --slate-50: #f8fafc;
+            --danger: #ef4444;
+            --danger-bg: #fef2f2;
+            --warning: #f59e0b;
+            --warning-bg: #fffbeb;
+            --success: #10b981;
+            --success-bg: #ecfdf5;
+            --blue: #0284c7;
+            --blue-bg: #f0f9ff;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            background-color: #0f172a;
+        }
+
+        body {
+            background-color: #f8fafc;
+            color: var(--slate-800);
+            min-height: 100vh;
+            min-height: 100dvh;
+            line-height: 1.5;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        /* --- LOGIN GATEWAY --- */
+        #loginOverlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.98), rgba(39, 89, 30, 0.96));
+            backdrop-filter: blur(12px);
+            z-index: 99999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            min-height: 100dvh;
+        }
+
+        .login-card {
+            background: white;
+            padding: 36px 28px;
+            border-radius: 24px;
+            width: 100%;
+            max-width: 440px;
+            box-shadow: var(--shadow-xl);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            text-align: center;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .login-logo {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 68px;
+            height: 68px;
+            background: var(--jd-green-light);
+            border-radius: 18px;
+            color: var(--jd-green);
+            font-size: 30px;
+            margin-bottom: 18px;
+            border: 2px solid var(--jd-green);
+        }
+
+        .login-card h2 {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--slate-900);
+            margin-bottom: 6px;
+        }
+
+        .login-card p {
+            color: var(--slate-600);
+            font-size: 13px;
+            margin-bottom: 22px;
+            line-height: 1.45;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 18px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid var(--slate-200);
+            border-radius: 14px;
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 4px;
+            text-align: center;
+            outline: none;
+            transition: all 0.2s;
+            background: var(--slate-50);
+            color: var(--slate-900);
+        }
+
+        .input-group input:focus {
+            border-color: var(--jd-green);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(54, 124, 43, 0.15);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            background: var(--jd-green);
+            color: white;
+            border: none;
+            border-radius: 14px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .login-btn:hover {
+            background: var(--jd-green-dark);
+            transform: translateY(-1px);
+        }
+
+        .login-footer {
+            margin-top: 18px;
+            font-size: 11px;
+            color: var(--slate-600);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        /* --- HEADER INSTITUCIONAL --- */
+        .app-header {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            color: white;
+            border-bottom: 3px solid var(--jd-green);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: var(--shadow-md);
+        }
+
+        .header-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .brand-area {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .brand-icon {
+            width: 44px;
+            height: 44px;
+            background: var(--jd-green);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--jd-yellow);
+            font-size: 22px;
+            box-shadow: 0 2px 8px rgba(54, 124, 43, 0.4);
+        }
+
+        .brand-text h1 {
+            font-size: 17px;
+            font-weight: 800;
+            letter-spacing: -0.3px;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .brand-tag {
+            font-size: 10px;
+            font-weight: 700;
+            background: rgba(255, 222, 0, 0.2);
+            color: var(--jd-yellow);
+            border: 1px solid rgba(255, 222, 0, 0.4);
+            padding: 2px 8px;
+            border-radius: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .brand-text p {
+            font-size: 11px;
+            color: #94a3b8;
+            margin-top: 1px;
+        }
+
+        /* --- QUICK NAV BAR --- */
+        .quick-nav {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            overflow-x: auto;
+            white-space: nowrap;
+            padding: 6px 0;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .quick-nav::-webkit-scrollbar { height: 3px; }
+        .quick-nav::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+
+        .nav-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #e2e8f0;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .nav-pill:hover, .nav-pill.active {
+            background: var(--jd-green);
+            color: white;
+            border-color: var(--jd-green);
+            transform: translateY(-1px);
+        }
+
+        /* --- MAIN CONTAINER --- */
+        .main-container {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 24px 16px 80px 16px;
+        }
+
+        .section-block {
+            margin-bottom: 40px;
+        }
+
+        /* --- HERO MANIFESTO: PAPEL DO DATA LAKE --- */
+        .hero-banner {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            border: 1px solid var(--slate-200);
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 32px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-banner::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 6px; height: 100%;
+            background: linear-gradient(180deg, var(--jd-green), var(--jd-yellow));
+        }
+
+        .hero-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--jd-green-light);
+            color: var(--jd-green-dark);
+            font-size: 11px;
+            font-weight: 800;
+            padding: 4px 12px;
+            border-radius: 20px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 14px;
+        }
+
+        .hero-banner h2 {
+            font-size: 23px;
+            font-weight: 800;
+            color: var(--slate-900);
+            line-height: 1.3;
+            margin-bottom: 12px;
+        }
+
+        .hero-banner p {
+            font-size: 14.5px;
+            color: var(--slate-600);
+            line-height: 1.6;
+            margin-bottom: 16px;
+        }
+
+        .hero-callout {
+            background: var(--slate-50);
+            border: 1px solid var(--slate-200);
+            border-radius: 12px;
+            padding: 16px 20px;
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+        }
+
+        .hero-callout i {
+            color: var(--jd-green);
+            font-size: 22px;
+            margin-top: 2px;
+        }
+
+        .hero-callout-text {
+            font-size: 13px;
+            color: var(--slate-700);
+            line-height: 1.5;
+        }
+
+        .hero-callout-text strong {
+            color: var(--slate-900);
+        }
+
+        /* --- SECTION HEADERS --- */
+        .section-header {
+            margin-bottom: 22px;
+        }
+
+        .section-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--jd-green-dark);
+            background: var(--jd-green-light);
+            padding: 4px 10px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+        }
+
+        .section-badge.blue { background: var(--blue-bg); color: var(--blue); }
+        .section-badge.warning { background: var(--warning-bg); color: var(--warning); }
+
+        .section-title {
+            font-size: 21px;
+            font-weight: 800;
+            color: var(--slate-900);
+            letter-spacing: -0.3px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .section-subtitle {
+            font-size: 13.5px;
+            color: var(--slate-600);
+            margin-top: 4px;
+            line-height: 1.5;
+        }
+
+        /* --- OS 4 PILARES DE INSIGHTS PARA A TOMADA DE DECISÃO --- */
+        .insights-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .insight-card {
+            background: white;
+            border-radius: 16px;
+            border: 1px solid var(--slate-200);
+            padding: 22px;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .insight-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .insight-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .insight-badge {
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--blue);
+            background: var(--blue-bg);
+            padding: 3px 8px;
+            border-radius: 6px;
+        }
+
+        .insight-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: var(--slate-100);
+            color: var(--slate-700);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .insight-title {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--slate-900);
+            margin-bottom: 8px;
+            line-height: 1.35;
+        }
+
+        .insight-desc {
+            font-size: 12.5px;
+            color: var(--slate-600);
+            line-height: 1.5;
+            margin-bottom: 14px;
+        }
+
+        .insight-action {
+            background: var(--slate-50);
+            border-left: 3px solid var(--blue);
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            color: var(--slate-700);
+            line-height: 1.4;
+        }
+
+        .insight-action strong {
+            color: var(--slate-900);
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        /* --- ESTRATÉGIA COMPETITIVA & RETENÇÃO --- */
+        .strategy-banner {
+            background: white;
+            border-radius: 20px;
+            border: 1px solid var(--slate-200);
+            padding: 26px;
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 35px;
+        }
+
+        .compare-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 20px;
+            margin-top: 14px;
+            margin-bottom: 22px;
+        }
+
+        .compare-card {
+            border-radius: 16px;
+            padding: 22px;
+            border: 2px solid;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .compare-card.competitor {
+            background: #fff8f8;
+            border-color: #fca5a5;
+        }
+
+        .compare-card.aster {
+            background: #f0fdf4;
+            border-color: #86efac;
+            position: relative;
+        }
+
+        .compare-card.aster::after {
+            content: 'VANTAGEM EXCLUSIVA ÁSTER';
+            position: absolute;
+            top: -11px;
+            right: 18px;
+            background: var(--jd-green);
+            color: white;
+            font-size: 10px;
+            font-weight: 800;
+            padding: 3px 10px;
+            border-radius: 20px;
+            letter-spacing: 0.5px;
+        }
+
+        .compare-title {
+            font-size: 16px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .compare-card.competitor .compare-title { color: #b91c1c; }
+        .compare-card.aster .compare-title { color: var(--jd-green-dark); }
+
+        .compare-list {
+            list-style: none;
+            margin-bottom: 16px;
+        }
+
+        .compare-list li {
+            font-size: 12.5px;
+            line-height: 1.5;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .compare-card.competitor .compare-list li { color: #7f1d1d; }
+        .compare-card.aster .compare-list li { color: #14532d; }
+
+        .compare-footer {
+            padding-top: 12px;
+            border-top: 1px dashed rgba(0,0,0,0.15);
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .tco-callout {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            border-radius: 14px;
+            padding: 18px 22px;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+            border: 1px solid #334155;
+        }
+
+        .tco-stat {
+            text-align: center;
+        }
+
+        .tco-stat-val {
+            font-size: 22px;
+            font-weight: 800;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--jd-yellow);
+        }
+
+        .tco-stat-label {
+            font-size: 11px;
+            color: #cbd5e1;
+            text-transform: uppercase;
+        }
+
+        /* --- O DIFERENCIAL PREDITIVO (O A MAIS DE INOVAÇÃO) --- */
+        .predictive-box {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            border-radius: 20px;
+            padding: 26px;
+            color: white;
+            border: 1px solid #334155;
+            box-shadow: var(--shadow-md);
+            margin-bottom: 35px;
+        }
+
+        .predictive-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #334155;
+            padding-bottom: 12px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .predictive-title {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--jd-yellow);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .predictive-tag {
+            font-size: 11px;
+            background: rgba(54, 124, 43, 0.4);
+            border: 1px solid var(--jd-green);
+            color: #86efac;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .predictive-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+            margin-top: 14px;
+        }
+
+        .predictive-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 14px;
+            padding: 16px;
+        }
+
+        .predictive-card h5 {
+            font-size: 14px;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .predictive-card p {
+            font-size: 12px;
+            color: #cbd5e1;
+            line-height: 1.5;
+        }
+
+        /* --- COCKPIT GERENCIAL POWER BI --- */
+        .cockpit-card {
+            background: white;
+            border-radius: 20px;
+            border: 1px solid var(--slate-200);
+            padding: 24px;
+            box-shadow: var(--shadow-md);
+            margin-bottom: 35px;
+        }
+
+        .pbi-filter-bar {
+            background: var(--slate-50);
+            border: 1px solid var(--slate-200);
+            border-radius: 12px;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .filter-btn {
+            padding: 6px 12px;
+            background: white;
+            border: 1px solid var(--slate-300);
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--slate-700);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .filter-btn:hover, .filter-btn.active {
+            background: var(--jd-green);
+            color: white;
+            border-color: var(--jd-green);
+        }
+
+        .kpi-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+
+        .kpi-card {
+            background: var(--slate-50);
+            border: 1px solid var(--slate-200);
+            border-radius: 14px;
+            padding: 16px;
+            position: relative;
+        }
+
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 3px;
+            background: var(--jd-green);
+        }
+
+        .kpi-card.warning::before { background: var(--warning); }
+        .kpi-card.blue::before { background: var(--blue); }
+
+        .kpi-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--slate-600);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .kpi-val {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--slate-900);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .kpi-meta {
+            font-size: 11px;
+            margin-top: 4px;
+            color: var(--success);
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+            gap: 20px;
+        }
+
+        .chart-box {
+            background: var(--slate-50);
+            border: 1px solid var(--slate-200);
+            border-radius: 14px;
+            padding: 18px;
+        }
+
+        .chart-box-title {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--slate-900);
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .chart-box-desc {
+            font-size: 11.5px;
+            color: var(--slate-600);
+            margin-bottom: 12px;
+        }
+
+        /* --- ARQUITETURA PASSIVA DO DATA LAKE --- */
+        .arch-card {
+            background: white;
+            border-radius: 18px;
+            border: 1px solid var(--slate-200);
+            padding: 24px;
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 35px;
+        }
+
+        .arch-steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .arch-step {
+            background: var(--slate-50);
+            border: 1px solid var(--slate-200);
+            border-radius: 12px;
+            padding: 16px;
+        }
+
+        .arch-step-badge {
+            font-size: 10.5px;
+            font-weight: 800;
+            background: var(--slate-200);
+            color: var(--slate-800);
+            padding: 2px 7px;
+            border-radius: 4px;
+            display: inline-block;
+            margin-bottom: 6px;
+        }
+
+        .arch-step h4 {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--slate-900);
+            margin-bottom: 4px;
+        }
+
+        .arch-step p {
+            font-size: 12px;
+            color: var(--slate-600);
+            line-height: 1.45;
+        }
+
+        /* --- FOOTER BANNER --- */
+        .footer-banner {
+            background: white;
+            border-radius: 18px;
+            border: 1px solid var(--slate-200);
+            padding: 30px;
+            text-align: center;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .footer-banner h3 {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--slate-900);
+            margin-bottom: 8px;
+        }
+
+        .footer-banner p {
+            font-size: 13.5px;
+            color: var(--slate-600);
+            max-width: 760px;
+            margin: 0 auto 18px auto;
+            line-height: 1.6;
+        }
+
+        .footer-badges {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .footer-badge {
+            background: var(--slate-100);
+            border: 1px solid var(--slate-200);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--slate-700);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .hero-banner { padding: 22px 18px; }
+            .hero-banner h2 { font-size: 19px; }
+            .charts-grid { grid-template-columns: 1fr; }
+            .kpi-row { grid-template-columns: 1fr 1fr; }
+            .insights-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 480px) {
+            .kpi-row { grid-template-columns: 1fr; }
+            .brand-text h1 { font-size: 15px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==================== GATEWAY DE ACESSO (PIN 2027) ==================== -->
+    <div id="loginOverlay">
+        <div class="login-card">
+            <div class="login-logo">
+                <i class="fa-solid fa-database"></i>
+            </div>
+            <h2>Áster Máquinas & John Deere</h2>
+            <p>Data Lake Analítico & Inteligência de Apoio à Tomada de Decisão (Safra 2027)</p>
+            
+            <div class="input-group">
+                <input type="password" id="pinInput" maxlength="8" placeholder="DIGITE O PIN" autocomplete="off" autofocus>
+            </div>
+            
+            <button class="login-btn" onclick="validateAccess()">
+                <span>Acessar Ambiente de Inteligência</span>
+                <i class="fa-solid fa-arrow-right"></i>
+            </button>
+            
+            <div class="login-footer">
+                <i class="fa-solid fa-lock"></i>
+                <span>Ambiente Seguro • Acesso Restrito</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== HEADER ==================== -->
+    <header class="app-header">
+        <div class="header-container">
+            <div class="brand-area">
+                <div class="brand-icon">
+                    <i class="fa-solid fa-tractor"></i>
+                </div>
+                <div class="brand-text">
+                    <h1>
+                        Áster Máquinas
+                        <span class="brand-tag">Data Lake & Apoio à Decisão</span>
+                    </h1>
+                    <p>Recepção Segura de Dados do ERP, Unificação e Insights Estratégicos para a Liderança</p>
+                </div>
+            </div>
+
+            <nav class="quick-nav">
+                <a href="#proposito" class="nav-pill active"><i class="fa-solid fa-bullseye"></i> O Papel do Data Lake</a>
+                <a href="#competitividade" class="nav-pill"><i class="fa-solid fa-shield-halved"></i> Concorrência & Retenção</a>
+                <a href="#insights" class="nav-pill"><i class="fa-solid fa-lightbulb"></i> Insights de Decisão</a>
+                <a href="#preditivo" class="nav-pill"><i class="fa-solid fa-wand-magic-sparkles"></i> Camada Preditiva</a>
+                <a href="#cockpit" class="nav-pill"><i class="fa-solid fa-chart-line"></i> Cockpit Executivo</a>
+                <a href="#arquitetura" class="nav-pill"><i class="fa-solid fa-server"></i> Convivência com o ERP</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ==================== CONTEÚDO PRINCIPAL ==================== -->
+    <main class="main-container">
+
+        <!-- 1. MANIFESTO DO DATA LAKE & O PAPEL COM O PROTHEUS -->
+        <section id="proposito" class="hero-banner">
+            <span class="hero-tag"><i class="fa-solid fa-diagram-project"></i> Arquitetura de Inteligência</span>
+            <h2>O Data Lake Como Catalisador de Decisões Estratégicas</h2>
+            <p>
+                O ERP Protheus desempenha com excelência o seu papel transacional na Áster: emitir notas, controlar faturamento e manter o registro oficial das operações. 
+            </p>
+            <p>
+                A missão deste projeto <strong>não é alterar ou intervir no Protheus</strong>, mas atuar na outra ponta: ser o <strong>Data Lake analítico que recebe os dados de todo o ecossistema</strong> (ERP, filiais regionais e telemetria John Deere) e processa esse volume bruto para entregar o que a diretoria mais precisa: <strong>insights claros, rápidos e confiáveis para tomada de decisão</strong>.
+            </p>
+            <div class="hero-callout">
+                <i class="fa-solid fa-shield-halved"></i>
+                <div class="hero-callout-text">
+                    <strong>Recepção Segura e Passiva:</strong> O Data Lake atua estritamente como receptor analítico em nuvem (leitura assíncrona). Ele absorve o peso das análises complexas, blindando o banco de dados do ERP de consultas pesadas e entregando respostas em tempo real para a gestão.
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. ESTRATÉGIA COMPETITIVA: VENCENDO O PRESTADOR PARALELO -->
+        <section id="competitividade" class="section-block">
+            <div class="section-header">
+                <span class="section-badge warning"><i class="fa-solid fa-chess-knight"></i> Estratégia de Mercado & Retenção</span>
+                <h2 class="section-title">Vencendo a Concorrência Paralela: Da Guerra de Preço à Venda de Disponibilidade</h2>
+                <p class="section-subtitle">
+                    O produtor rural de Mato Grosso frequentemente migra para oficinas e mecânicos independentes após o 1º ano de garantia pela percepção pontual de agilidade e menor valor de mão de obra. A Áster não vence essa batalha brigando por preço de hora de oficina, mas usando o poder preditivo dos dados que só ela possui.
+                </p>
+            </div>
+
+            <div class="strategy-banner">
+                <div class="compare-grid">
+                    <!-- O PRESTADOR PARALELO -->
+                    <div class="compare-card competitor">
+                        <div>
+                            <div class="compare-title">
+                                <i class="fa-solid fa-triangle-exclamation"></i>
+                                <span>O Prestador de Serviço Paralelo</span>
+                            </div>
+                            <ul class="compare-list">
+                                <li>
+                                    <i class="fa-solid fa-xmark text-danger" style="margin-top:2px;"></i>
+                                    <span><strong>Atuação 100% Reativa:</strong> Só é acionado no desespero, quando a máquina já quebrou e travou no meio do talhão.</span>
+                                </li>
+                                <li>
+                                    <i class="fa-solid fa-xmark text-danger" style="margin-top:2px;"></i>
+                                    <span><strong>Cego à Telemetria:</strong> Não tem acesso aos sinais vitais do motor, sensores e histórico do JDLink.</span>
+                                </li>
+                                <li>
+                                    <i class="fa-solid fa-xmark text-danger" style="margin-top:2px;"></i>
+                                    <span><strong>Risco Oculto de Peças:</strong> Utiliza peças paralelas ou recondicionadas que comprometem a vida útil da colheitadeira.</span>
+                                </li>
+                                <li>
+                                    <i class="fa-solid fa-xmark text-danger" style="margin-top:2px;"></i>
+                                    <span><strong>A Falsa Economia:</strong> Cobra R$ 500 a menos na mão de obra, mas gera risco de R$ 80.000 em 2 dias de colheitadeira parada na chuva.</span>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="compare-footer" style="color: #991b1b;">
+                            <i class="fa-solid fa-arrow-down-wide-short"></i> Modelo Reativo: Depende da pane do cliente para faturar.
+                        </div>
+                    </div>
+
+                    <!-- A ÁSTER DATA-DRIVEN -->
+                    <div class="compare-card aster">
+                        <div>
+                            <div class="compare-title">
+                                <i class="fa-solid fa-bolt"></i>
+                                <span>A Áster Máquinas Data-Driven</span>
+                            </div>
+                            <ul class="compare-list">
+                                <li>
+                                    <i class="fa-solid fa-check text-success" style="margin-top:2px;"></i>
+                                    <span><strong>Atuação Preditiva com IA:</strong> Chega 10 dias antes da quebra com base no ritmo do horímetro (h/dia) e alertas DTC.</span>
+                                </li>
+                                <li>
+                                    <i class="fa-solid fa-check text-success" style="margin-top:2px;"></i>
+                                    <span><strong>Inteligência Exclusiva JDLink:</strong> Monitoramento 24/7 conectado ao Centro de Operações John Deere.</span>
+                                </li>
+                                <li>
+                                    <i class="fa-solid fa-check text-success" style="margin-top:2px;"></i>
+                                    <span><strong>Kits Originais Pré-Alocados:</strong> A peça certa já está separada no polo regional (Sapezal, Campo Novo, Rondonópolis).</span>
+                                </li>
+                                <li>
+                                    <i class="fa-solid fa-check text-success" style="margin-top:2px;"></i>
+                                    <span><strong>Venda de Disponibilidade:</strong> A concessionária não vende 'hora de mecânico'; vende a garantia de que a safra não vai parar.</span>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="compare-footer" style="color: var(--jd-green-dark);">
+                            <i class="fa-solid fa-arrow-up-right-dots"></i> Modelo Preditivo: Fidelização perpétua e receita recorrente de serviços.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TCO METRICS -->
+                <div class="tco-callout">
+                    <div>
+                        <div style="font-size:14px; font-weight:800; color:white; margin-bottom:4px; display:flex; align-items:center; gap:8px;">
+                            <i class="fa-solid fa-scale-balanced text-warning"></i>
+                            <span>A Equação de Retenção de Clientes Pós-Garantia (Ano 2 ao 7)</span>
+                        </div>
+                        <p style="font-size:12px; color:#94a3b8; max-width:620px; line-height:1.5;">
+                            O Data Lake identifica proativamente a 'zona de risco de churn' (frotas que reduzem compra de peças no Protheus mas continuam acumulando horas no JDLink), disparando ofertas de pacotes de revisão pré-safra com condições comerciais blindadas.
+                        </p>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:20px; flex-wrap:wrap;">
+                        <div class="tco-stat">
+                            <div class="tco-stat-val">+42%</div>
+                            <div class="tco-stat-label">Retenção de Pós-Venda</div>
+                        </div>
+                        <div class="tco-stat">
+                            <div class="tco-stat-val">R$ 0</div>
+                            <div class="tco-stat-label">Guerra de Preços</div>
+                        </div>
+                        <div class="tco-stat">
+                            <div class="tco-stat-val">100%</div>
+                            <div class="tco-stat-label">Peças Originais</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. OS 4 GRANDES INSIGHTS DE GESTÃO PARA TOMADA DE DECISÃO -->
+        <section id="insights" class="section-block">
+            <div class="section-header">
+                <span class="section-badge blue"><i class="fa-solid fa-compass"></i> Inteligência de Negócio</span>
+                <h2 class="section-title">Como o Data Lake Auxilia a Gestão a Decidir?</h2>
+                <p class="section-subtitle">
+                    Transformando tabelas isoladas em respostas executivas imediatas para a Diretoria, Gerentes de Pós-Venda e Controladoria.
+                </p>
+            </div>
+
+            <div class="insights-grid">
+                
+                <!-- INSIGHT 1 -->
+                <div class="insight-card">
+                    <div>
+                        <div class="insight-header">
+                            <span class="insight-badge">Pilar 1</span>
+                            <div class="insight-icon"><i class="fa-solid fa-chart-line text-blue"></i></div>
+                        </div>
+                        <div class="insight-title">Rentabilidade & Margem Real de Pós-Venda por Polo</div>
+                        <div class="insight-desc">
+                            Enquanto o relatório padrão do ERP mostra o faturamento bruto, o Data Lake cruza custos de deslocamento, tempo de mão de obra e margem líquida de peças vendidas por filial (Sapezal, Campo Novo, Rondonópolis).
+                        </div>
+                    </div>
+                    <div class="insight-action">
+                        <strong><i class="fa-solid fa-check"></i> Decisão Apoiada:</strong>
+                        Identificar com precisão onde a oficina é altamente rentável e onde o custo operacional está comprimindo a margem da filial.
+                    </div>
+                </div>
+
+                <!-- INSIGHT 2 -->
+                <div class="insight-card">
+                    <div>
+                        <div class="insight-header">
+                            <span class="insight-badge">Pilar 2</span>
+                            <div class="insight-icon"><i class="fa-solid fa-users-viewfinder text-blue"></i></div>
+                        </div>
+                        <div class="insight-title">Visão 360° de Grandes Grupos Econômicos</div>
+                        <div class="insight-desc">
+                            Grandes produtores do MT possuem talhões e frotas atendidas por filiais diferentes. O Data Lake unifica o histórico de compras, garantias e chamados de um grupo (ex: Bom Jesus, Scheffer) em uma visão consolidada.
+                        </div>
+                    </div>
+                    <div class="insight-action">
+                        <strong><i class="fa-solid fa-check"></i> Decisão Apoiada:</strong>
+                        Negociações corporativas de pacotes de revisão com dados consolidados na mesa de decisão.
+                    </div>
+                </div>
+
+                <!-- INSIGHT 3 -->
+                <div class="insight-card">
+                    <div>
+                        <div class="insight-header">
+                            <span class="insight-badge">Pilar 3</span>
+                            <div class="insight-icon"><i class="fa-solid fa-stopwatch text-blue"></i></div>
+                        </div>
+                        <div class="insight-title">Tempo de Ciclo & Gargalos de Ordens de Serviço</div>
+                        <div class="insight-desc">
+                            Mapeamento contínuo do tempo entre a abertura da OS, a aprovação do orçamento, a chegada da peça e o encerramento do serviço técnico.
+                        </div>
+                    </div>
+                    <div class="insight-action">
+                        <strong><i class="fa-solid fa-check"></i> Decisão Apoiada:</strong>
+                        Atuação cirúrgica nos pontos de atrito das oficinas antes que o atraso afete a satisfação do agricultor em safra.
+                    </div>
+                </div>
+
+                <!-- INSIGHT 4 -->
+                <div class="insight-card">
+                    <div>
+                        <div class="insight-header">
+                            <span class="insight-badge">Pilar 4</span>
+                            <div class="insight-icon"><i class="fa-solid fa-receipt text-blue"></i></div>
+                        </div>
+                        <div class="insight-title">Conformidade e Tempestividade de Garantias Fabris</div>
+                        <div class="insight-desc">
+                            Auditoria analítica contínua de prazos regulamentares da John Deere, sinalizando OSs abertas que correm risco de extrapolar a janela de submissão.
+                        </div>
+                    </div>
+                    <div class="insight-action">
+                        <strong><i class="fa-solid fa-check"></i> Decisão Apoiada:</strong>
+                        Blindagem do fluxo financeiro de garantia, assegurando 100% de ressarcimento fabril sem glosas represadas.
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 3. O GRANDE DIFERENCIAL: A CAMADA PREDITIVA DE SERVIÇOS -->
+        <section id="preditivo" class="section-block">
+            <div class="predictive-box">
+                <div class="predictive-top">
+                    <div class="predictive-title">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <span>O Grande Diferencial: A Camada Preditiva de Serviços</span>
+                    </div>
+                    <div class="predictive-tag">Inovação • JDLink Operations Center API</div>
+                </div>
+                
+                <p style="font-size:13.5px; color:#e2e8f0; line-height:1.6; max-width:1000px;">
+                    Se o Data Lake já resolve a inteligência de negócios da gestão, ele vai além ao cruzar com a telemetria John Deere: <strong>prever serviços antes que o cliente sinta a necessidade ou enfrente uma parada de máquina</strong>.
+                </p>
+
+                <div class="predictive-grid">
+                    <div class="predictive-card">
+                        <h5><i class="fa-solid fa-calculator text-warning"></i> Cálculo de Ritmo de Horímetro (h/dia)</h5>
+                        <p>O sistema monitora a velocidade de queima de horas na colheita e calcula com exatidão matemática a data em que cada trator ou colheitadeira atingirá 250h ou 500h de revisão.</p>
+                    </div>
+
+                    <div class="predictive-card">
+                        <h5><i class="fa-solid fa-bell text-warning"></i> Aviso Automatizado ao Consultor</h5>
+                        <p>O consultor de campo acorda com a lista pronta no celular às 06h30: quem contatar, qual máquina vai bater a marca e qual kit de revisão já deve ser pré-agendado.</p>
+                    </div>
+
+                    <div class="predictive-card">
+                        <h5><i class="fa-solid fa-shield-halved text-warning"></i> Alerta Preditivo de Falhas (DTC)</h5>
+                        <p>Filtragem inteligente de códigos de alarme de motor e hidráulica para socorrer preventivamente o cliente antes que uma falha vire quebra catastrófica no talhão.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. COCKPIT GERENCIAL (PADRÃO POWER BI) -->
+        <section id="cockpit" class="section-block">
+            <div class="section-header">
+                <span class="section-badge"><i class="fa-solid fa-chart-pie"></i> Visualização Executiva</span>
+                <h2 class="section-title">Cockpit de Decisão da Diretoria (Padrão Power BI)</h2>
+                <p class="section-subtitle">
+                    Protótipo navegável que demonstra como os dados consolidados do Data Lake são entregues de forma visual, limpa e ágil para a tomada de decisão.
+                </p>
+            </div>
+
+            <div class="cockpit-card">
+                <!-- FILTROS -->
+                <div class="pbi-filter-bar">
+                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                        <span style="font-size:12px; font-weight:700; color:var(--slate-700);"><i class="fa-solid fa-filter"></i> Polo Regional:</span>
+                        <button class="filter-btn active" onclick="filterPolo(this, 'todos')">Rede Completa (MT)</button>
+                        <button class="filter-btn" onclick="filterPolo(this, 'sapezal')">Polo Sapezal</button>
+                        <button class="filter-btn" onclick="filterPolo(this, 'camponovo')">Polo Campo Novo</button>
+                        <button class="filter-btn" onclick="filterPolo(this, 'rondonopolis')">Polo Rondonópolis</button>
+                    </div>
+                    <div style="font-size:12px; color:var(--slate-600);">
+                        <i class="fa-solid fa-database text-success"></i> Origem: <strong>Data Lake Consolidado (Simulado)</strong>
+                    </div>
+                </div>
+
+                <!-- KPIS -->
+                <div class="kpi-row">
+                    <div class="kpi-card">
+                        <div class="kpi-label">
+                            <span>Frota Conectada & Monitorada</span>
+                            <i class="fa-solid fa-tractor text-success"></i>
+                        </div>
+                        <div class="kpi-val" id="kpiFrota">1.428</div>
+                        <div class="kpi-meta"><i class="fa-solid fa-check"></i> 94.2% ativos no JDLink</div>
+                    </div>
+
+                    <div class="kpi-card warning">
+                        <div class="kpi-label">
+                            <span>Revisões na Janela (7 Dias)</span>
+                            <i class="fa-solid fa-clock text-warning"></i>
+                        </div>
+                        <div class="kpi-val" id="kpiAlertas">84</div>
+                        <div class="kpi-meta" style="color:var(--warning);"><i class="fa-solid fa-calendar"></i> Previsões emitidas</div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-label">
+                            <span>Conformidade Garantia Fabril</span>
+                            <i class="fa-solid fa-shield-check text-success"></i>
+                        </div>
+                        <div class="kpi-val" id="kpiAderencia">98.6%</div>
+                        <div class="kpi-meta"><i class="fa-solid fa-arrow-trend-up"></i> +4.2% vs. média histórica</div>
+                    </div>
+
+                    <div class="kpi-card blue">
+                        <div class="kpi-label">
+                            <span>Downtime em Safra Evitado</span>
+                            <i class="fa-solid fa-bolt text-blue"></i>
+                        </div>
+                        <div class="kpi-val" id="kpiDowntime">312h</div>
+                        <div class="kpi-meta" style="color:var(--blue);"><i class="fa-solid fa-shield"></i> Máquinas salvas de parada</div>
+                    </div>
+                </div>
+
+                <!-- GRÁFICOS -->
+                <div class="charts-grid">
+                    <div class="chart-box">
+                        <div class="chart-box-title">
+                            <span>Eficiência de Atendimento: Preventivo vs. Emergencial</span>
+                            <i class="fa-solid fa-chart-column text-muted"></i>
+                        </div>
+                        <div class="chart-box-desc">Evolução do volume de Ordens de Serviço por mês no ciclo agrícola.</div>
+                        <div id="chartFaixas" style="min-height: 240px;"></div>
+                    </div>
+
+                    <div class="chart-box">
+                        <div class="chart-box-title">
+                            <span>Conversão de Insights em Ações Concluídas</span>
+                            <i class="fa-solid fa-chart-pie text-muted"></i>
+                        </div>
+                        <div class="chart-box-desc">Efetividade das recomendações geradas pelo Data Lake para as filiais.</div>
+                        <div id="chartConversao" style="min-height: 240px;"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. ARQUITETURA PASSIVA E CONVIVÊNCIA COM O ERP -->
+        <section id="arquitetura" class="section-block">
+            <div class="section-header">
+                <span class="section-badge"><i class="fa-solid fa-server"></i> Convivência Pacífica</span>
+                <h2 class="section-title">Como o Data Lake Convive em Harmonia com o Protheus?</h2>
+                <p class="section-subtitle">
+                    Segurança, governança e zero risco de travamentos ou sobrecarga operacional na infraestrutura existente.
+                </p>
+            </div>
+
+            <div class="arch-card">
+                <div style="font-size:13.5px; color:var(--slate-700); line-height:1.6;">
+                    A esteira analítica foi desenhada respeitando o princípio de <strong>isolamento de responsabilidades</strong>:
+                </div>
+
+                <div class="arch-steps">
+                    <div class="arch-step">
+                        <span class="arch-step-badge">1. ERP Protheus</span>
+                        <h4>Coração Transacional</h4>
+                        <p>Continua emitindo notas, faturando ordens e gerenciando estoques contábeis exatamente como faz hoje, sem qualquer modificação em telas ou rotinas.</p>
+                    </div>
+
+                    <div class="arch-step">
+                        <span class="arch-step-badge">2. Extração Passiva</span>
+                        <h4>Somente-Leitura em Lote</h4>
+                        <p>Cargas programadas em janelas seguras (fora do horário comercial) ou via réplica somente-leitura. Zero bloqueio de tabelas (locks) nas lojas.</p>
+                    </div>
+
+                    <div class="arch-step">
+                        <span class="arch-step-badge">3. John Deere Cloud</span>
+                        <h4>Telemetria Oficial JDLink</h4>
+                        <p>Conexão via API REST com a nuvem da montadora para captura de dados de motor, horímetro e alarmes de toda a frota do MT.</p>
+                    </div>
+
+                    <div class="arch-step">
+                        <span class="arch-step-badge">4. Data Lake & Insights</span>
+                        <h4>Cérebro Analítico</h4>
+                        <p>Onde os dados são modelados e transformados em painéis Power BI para a diretoria e avisos matinais para a equipe de campo.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. ENCERRAMENTO -->
+        <section class="section-block">
+            <div class="footer-banner">
+                <div style="width:50px; height:50px; border-radius:14px; background:var(--jd-green-light); color:var(--jd-green); font-size:24px; display:inline-flex; align-items:center; justify-content:center; margin-bottom:12px;">
+                    <i class="fa-solid fa-handshake"></i>
+                </div>
+                <h3>Inteligência a Serviço de Quem Decide</h3>
+                <p>
+                    O Data Lake não substitui a experiência e o tirocínio da diretoria e dos gerentes da Áster. Ele existe para eliminar o nevoeiro de dados dispersos e municiar a liderança com a clareza analítica necessária para tomar decisões mais rápidas, seguras e lucrativas.
+                </p>
+                <div class="footer-badges">
+                    <span class="footer-badge"><i class="fa-solid fa-database"></i> Data Lake Dedicado</span>
+                    <span class="footer-badge"><i class="fa-solid fa-shield-check"></i> Blindagem do ERP Protheus</span>
+                    <span class="footer-badge"><i class="fa-solid fa-chart-line"></i> Apoio à Tomada de Decisão</span>
+                    <span class="footer-badge"><i class="fa-solid fa-wand-magic-sparkles"></i> Camada Preditiva John Deere</span>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== SCRIPTS & SEGURANÇA ==================== -->
+    <script>
+        const TARGET_HASH = "5313e5bf17148de844ff74be3663d47c6e361ca469b30a36337701233c89a15e";
+
+        async function sha256(message) {
+            const msgBuffer = new TextEncoder().encode(message);
+            const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+            const hashArray = Array.from(new Uint8Array(hashBuffer));
+            return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        async function validateAccess() {
+            const pin = document.getElementById('pinInput').value.trim();
+            if(!pin) return;
+            const hash = await sha256(pin);
+            if (hash === TARGET_HASH) {
+                document.getElementById('loginOverlay').style.display = 'none';
+                sessionStorage.setItem('aster_auth', 'ok');
+                initCharts();
+            } else {
+                alert('PIN de acesso incorreto. Por favor, verifique a chave fornecida.');
+                document.getElementById('pinInput').value = '';
+                document.getElementById('pinInput').focus();
+            }
+        }
+
+        document.getElementById('pinInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') validateAccess();
+        });
+
+        window.addEventListener('load', () => {
+            if (sessionStorage.getItem('aster_auth') === 'ok') {
+                document.getElementById('loginOverlay').style.display = 'none';
+                initCharts();
+            }
+        });
+
+        // Anti-inspect
+        document.addEventListener('contextmenu', e => e.preventDefault());
+        document.addEventListener('keydown', e => {
+            if (e.keyCode === 123) { e.preventDefault(); return false; }
+            if (e.ctrlKey && e.shiftKey && (e.keyCode === 73 || e.keyCode === 74 || e.keyCode === 67)) {
+                e.preventDefault(); return false;
+            }
+            if (e.ctrlKey && (e.keyCode === 85 || e.keyCode === 83)) {
+                e.preventDefault(); return false;
+            }
+        });
+
+        let chartFaixasObj, chartConvObj;
+
+        function initCharts() {
+            if (chartFaixasObj) return;
+
+            // Gráfico 1: Eficiência Atendimento
+            const optFaixas = {
+                series: [
+                    { name: 'Preventivo Planejado', data: [45, 52, 68, 74, 92, 110, 140, 160, 130, 85, 60, 50], color: '#367c2b' },
+                    { name: 'Emergencial em Safra', data: [65, 80, 70, 50, 35, 20, 15, 22, 40, 75, 85, 70], color: '#ef4444' }
+                ],
+                chart: { type: 'bar', height: 240, toolbar: { show: false }, fontFamily: 'Plus Jakarta Sans' },
+                plotOptions: { bar: { columnWidth: '50%', borderRadius: 4 } },
+                dataLabels: { enabled: false },
+                xaxis: { categories: ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'] },
+                yaxis: { title: { text: 'Ordens de Serviço' } }
+            };
+            chartFaixasObj = new ApexCharts(document.querySelector("#chartFaixas"), optFaixas);
+            chartFaixasObj.render();
+
+            // Gráfico 2: Conversão
+            const optConv = {
+                series: [74, 18, 8],
+                labels: ['Decisões Implementadas', 'Em Avaliação da Liderança', 'Descartadas / Arquivadas'],
+                colors: ['#367c2b', '#0284c7', '#94a3b8'],
+                chart: { type: 'donut', height: 240, fontFamily: 'Plus Jakarta Sans' },
+                dataLabels: { enabled: true, formatter: val => Math.round(val) + "%" },
+                legend: { position: 'bottom' },
+                plotOptions: { pie: { donut: { size: '65%' } } }
+            };
+            chartConvObj = new ApexCharts(document.querySelector("#chartConversao"), optConv);
+            chartConvObj.render();
+        }
+
+        function filterPolo(btn, polo) {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            const f = document.getElementById('kpiFrota');
+            const a = document.getElementById('kpiAlertas');
+            const ad = document.getElementById('kpiAderencia');
+            const d = document.getElementById('kpiDowntime');
+
+            if (polo === 'sapezal') {
+                f.innerText = '412'; a.innerText = '26'; ad.innerText = '99.1%'; d.innerText = '98h';
+            } else if (polo === 'camponovo') {
+                f.innerText = '380'; a.innerText = '22'; ad.innerText = '98.8%'; d.innerText = '84h';
+            } else if (polo === 'rondonopolis') {
+                f.innerText = '346'; a.innerText = '19'; ad.innerText = '98.2%'; d.innerText = '72h';
+            } else {
+                f.innerText = '1.428'; a.innerText = '84'; ad.innerText = '98.6%'; d.innerText = '312h';
+            }
+        }
+    </script>
+</body>
+</html>
